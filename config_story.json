@@ -1,0 +1,30 @@
+{
+  "storage_dir": "d:\\myproject\\ai\\hot_novels_app\\story_data",
+  "input_dir": "d:\\myproject\\ai\\hot_novels_app\\news_data",
+  "model": {
+    "type": "doubao",
+    "api_key": "YOUR_KIMI_API_KEY",
+    "api_endpoint": "https://api.openai.com/v1/chat/completions",
+    "model_name": "gpt-4",
+    "kimi": {
+      "api_key": "YOUR_KIMI_API_KEY",
+      "api_endpoint": "https://api.moonshot.cn/v1/chat/completions",
+      "model_name": "kimi"
+    },
+    "doubao": {
+      "api_key": "YOUR_KIMI_API_KEY",
+      "api_endpoint": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+      "model_name": "doubao-seed-1-6-lite-251015"
+    }
+  },
+  "story": {
+    "style": "仙侠修真",
+    "word_count": 5000,
+    "title": "仙侠风云录",
+    "serial_format": true,
+    "chapter": 1
+  },
+  "prompt": {
+    "template": "你是一位优秀的网络小说作家，擅长将现实热点事件融入到虚构故事中。请根据以下热点事件，创作一篇{style}风格的连载网文，字数约{word_count}字。故事需要将这些事件自然地串联起来，形成一个连贯的情节。标题为《{title}》第{chapter}章。\n\n热点事件：\n{events}\n\n创作要求：\n1. 保持事件的基本真实性，但可以适当虚构细节和人物\n2. 情节连贯，有起承转合\n3. 人物形象鲜明，有性格特点\n4. 语言流畅，符合{style}风格\n5. 结尾留有悬念，为下一章做铺垫"
+  }
+}

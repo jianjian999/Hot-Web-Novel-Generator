@@ -1,0 +1,21 @@
+{
+  "storage_dir": "d:\\myproject\\ai\\hot_novels_app\\news_data",
+  "platforms": [
+    {
+      "name": "baidu",
+      "url": "https://top.baidu.com/board?tab=realtime",
+      "enabled": true
+    },
+    {
+      "name": "weibo",
+      "url": "https://s.weibo.com/top/summary?cate=realtimehot",
+      "enabled": true
+    },
+    {
+      "name": "toutiao",
+      "url": "https://www.toutiao.com/hot",
+      "enabled": true
+    }
+  ],
+  "max_events_per_platform": 5
+}

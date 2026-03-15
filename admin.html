@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热点网文管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#10B981',
+                        neutral: '#F3F4F6',
+                        dark: '#1F2937'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .shadow-soft {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fa fa-newspaper-o text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-semibold text-gray-800">热点网文管理系统</span>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-sm text-gray-600 mr-4">
+                        <i class="fa fa-calendar-o mr-1"></i>
+                        <span id="current-date"></span>
+                    </span>
+                    <button id="refresh-btn" class="p-2 rounded-full hover:bg-gray-100 transition-all-300">
+                        <i class="fa fa-refresh text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 功能卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- 热点信息卡片 -->
+            <div class="bg-white rounded-lg shadow-soft overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-medium text-gray-900">
+                            <i class="fa fa-fire text-orange-500 mr-2"></i>
+                            热点信息管理
+                        </h2>
+                        <button id="crawl-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md transition-all-300 flex items-center">
+                            <i class="fa fa-download mr-2"></i>
+                            抓取热点
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">热点文件列表</label>
+                        <select id="hotspot-files" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="">请选择文件</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">热点内容</label>
+                        <textarea id="hotspot-content" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent min-h-[300px] resize-none"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button id="save-hotspot-btn" class="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-md transition-all-300 flex items-center">
+                            <i class="fa fa-save mr-2"></i>
+                            保存修改
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 网文管理卡片 -->
+            <div class="bg-white rounded-lg shadow-soft overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-medium text-gray-900">
+                            <i class="fa fa-book text-blue-500 mr-2"></i>
+                            网文管理
+                        </h2>
+                        <button id="generate-btn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md transition-all-300 flex items-center">
+                            <i class="fa fa-magic mr-2"></i>
+                            生成网文
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">素材文件</label>
+                        <select id="material-files" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="">请选择素材文件</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">网文内容</label>
+                        <textarea id="novel-content" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent min-h-[300px] resize-none"></textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button id="save-novel-btn" class="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-md transition-all-300 flex items-center">
+                            <i class="fa fa-save mr-2"></i>
+                            保存修改
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-gray-600">© 2026 热点网文管理系统</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-500 hover:text-primary transition-all-300">
+                        <i class="fa fa-github"></i>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-primary transition-all-300">
+                        <i class="fa fa-question-circle"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 加载弹窗 -->
+    <div id="loading-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full">
+            <div class="flex items-center justify-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            </div>
+            <p class="mt-4 text-center text-gray-700" id="loading-message">处理中，请稍候...</p>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-gray-800 text-white px-4 py-3 rounded-md shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <p id="toast-message">操作成功</p>
+    </div>
+
+    <script>
+        // 当前日期显示
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('zh-CN');
+
+        // 加载弹窗控制
+        function showLoading(message = '处理中，请稍候...') {
+            document.getElementById('loading-message').textContent = message;
+            document.getElementById('loading-modal').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-modal').classList.add('hidden');
+        }
+
+        // 消息提示
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, duration);
+        }
+
+        // 加载文件列表
+        function loadFiles() {
+            // 模拟加载热点文件列表
+            const hotspotFiles = document.getElementById('hotspot-files');
+            const materialFiles = document.getElementById('material-files');
+            
+            // 清空选项
+            hotspotFiles.innerHTML = '<option value="">请选择文件</option>';
+            materialFiles.innerHTML = '<option value="">请选择素材文件</option>';
+
+            // 模拟热点文件数据
+            const hotspotFileList = [
+                { value: 'news_data/2026-03-03/hot_news_17-04-11.txt', text: '2026-03-03 热点信息' },
+                { value: 'news_data/2026-03-02/hot_news_14-41-46.txt', text: '2026-03-02 热点信息' }
+            ];
+
+            // 模拟素材文件数据
+            const materialFileList = [
+                { value: 'news_data/2026-03-03/hot_news_17-04-11.txt', text: '2026-03-03 热点信息' },
+                { value: 'news_data/2026-03-02/hot_news_14-41-46.txt', text: '2026-03-02 热点信息' },
+                { value: 'source_material.txt', text: '自定义素材' }
+            ];
+
+            // 添加选项
+            hotspotFileList.forEach(file => {
+                const option = document.createElement('option');
+                option.value = file.value;
+                option.textContent = file.text;
+                hotspotFiles.appendChild(option);
+            });
+
+            materialFileList.forEach(file => {
+                const option = document.createElement('option');
+                option.value = file.value;
+                option.textContent = file.text;
+                materialFiles.appendChild(option);
+            });
+        }
+
+        // 读取文件内容
+        function loadFileContent(filePath, textareaId) {
+            if (!filePath) return;
+            
+            showLoading('加载文件内容...');
+            
+            // 模拟读取文件内容
+            setTimeout(() => {
+                const content = `# 热点信息示例\n\n## 平台: 百度\n## 标题: 东方风正劲\n## 描述: 岁末年初，已有法国、韩国、爱尔兰、加拿大、芬兰、英国、乌拉圭、德国等8个国家领导人陆续访华。习近平主席同他们举行会谈会见。为什么会出现这样一股"东方热""访华潮"？答案就在元首外交繁忙的日程里。\n\n## 平台: 微博\n## 标题: 伊朗导弹突破以色列防御系统\n\n## 平台: 头条\n## 标题: 内贾德家属和亲信均否认其死亡`;
+                
+                document.getElementById(textareaId).value = content;
+                hideLoading();
+                showToast('文件加载成功');
+            }, 1000);
+        }
+
+        // 抓取热点信息
+        document.getElementById('crawl-btn').addEventListener('click', function() {
+            showLoading('正在抓取热点信息...');
+            
+            // 模拟调用抓取程序
+            setTimeout(() => {
+                hideLoading();
+                showToast('热点信息抓取成功');
+                // 重新加载文件列表
+                loadFiles();
+            }, 2000);
+        });
+
+        // 生成网文
+        document.getElementById('generate-btn').addEventListener('click', function() {
+            const materialFile = document.getElementById('material-files').value;
+            if (!materialFile) {
+                showToast('请选择素材文件');
+                return;
+            }
+            
+            showLoading('正在生成网文...');
+            
+            // 模拟调用生成程序
+            setTimeout(() => {
+                const novelContent = `# 仙侠风云录 第一章 东方风正劲\n\n在修真界的东方大陆，一场前所未有的变革正在悄然发生。\n\n清晨的阳光透过云层，洒在青云宗的山顶上。林辰站在山巅，望着远方的云海，心中感慨万千。作为青云宗的一名普通弟子，他从未想过自己会卷入一场影响整个修真界的惊天巨变。\n\n就在昨晚，他在修炼时意外触发了祖传剑匣的封印，从中获得了上古剑魂的传承。这股强大的力量不仅让他的修为从炼气期直接突破到筑基期，更让他看到了一个不为人知的秘密。\n\n"东方风正劲，真相藏在热点背后。"一个神秘的声音在他脑海中响起。\n\n林辰知道，这不仅仅是一句简单的预言，更是一个指引。他决定下山，去寻找这些热点事件背后的真相。\n\n就在他准备出发时，师兄王浩带着几个弟子气势汹汹地走了过来。\n\n"林辰，把你得到的剑匣交出来！"王浩恶狠狠地说道。\n\n林辰冷笑一声："这是我祖传之物，凭什么给你？"\n\n"就凭我是内门弟子，而你只是一个外门杂役！"王浩说着，就要动手抢夺。\n\n林辰不退反进，抽出腰间的长剑，一道剑气凌空斩出。王浩没想到林辰的实力突然变得如此强大，仓促间只能勉强抵挡。\n\n"你...你突破了？"王浩难以置信地看着林辰。\n\n"不错，而且我还知道了一些你不知道的秘密。"林辰收起长剑，转身离去。\n\n他知道，一场关于真相与谎言、正义与邪恶的较量即将展开。而他，将成为这场较量的关键人物。\n\n结尾留有悬念，为下一章做铺垫...`;
+                
+                document.getElementById('novel-content').value = novelContent;
+                hideLoading();
+                showToast('网文生成成功');
+            }, 3000);
+        });
+
+        // 保存热点信息
+        document.getElementById('save-hotspot-btn').addEventListener('click', function() {
+            const content = document.getElementById('hotspot-content').value;
+            if (!content) {
+                showToast('内容不能为空');
+                return;
+            }
+            
+            showLoading('保存中...');
+            
+            // 模拟保存操作
+            setTimeout(() => {
+                hideLoading();
+                showToast('保存成功');
+            }, 1000);
+        });
+
+        // 保存网文
+        document.getElementById('save-novel-btn').addEventListener('click', function() {
+            const content = document.getElementById('novel-content').value;
+            if (!content) {
+                showToast('内容不能为空');
+                return;
+            }
+            
+            showLoading('保存中...');
+            
+            // 模拟保存操作
+            setTimeout(() => {
+                hideLoading();
+                showToast('保存成功');
+            }, 1000);
+        });
+
+        // 选择热点文件时加载内容
+        document.getElementById('hotspot-files').addEventListener('change', function() {
+            loadFileContent(this.value, 'hotspot-content');
+        });
+
+        // 选择素材文件时加载内容
+        document.getElementById('material-files').addEventListener('change', function() {
+            loadFileContent(this.value, 'novel-content');
+        });
+
+        // 刷新按钮
+        document.getElementById('refresh-btn').addEventListener('click', function() {
+            loadFiles();
+            showToast('刷新成功');
+        });
+
+        // 页面加载时初始化
+        window.onload = function() {
+            loadFiles();
+        };
+    </script>
+</body>
+</html>
